@@ -22,6 +22,7 @@
 
 #include <chrono>
 #include <exception>
+#include <stdexcept>
 #include <stop_token>
 #include <system_error>
 #include <thread>
@@ -148,18 +149,50 @@ public:
   void set_fifo(int priority) {
     check(pthread_attr_setinheritsched(&attr_, PTHREAD_EXPLICIT_SCHED),
           "pthread_attr_setinheritsched");
-    check(pthread_attr_setinheritsched(&attr_, SCHED_FIFO),
-          "pthread_attr_setinheritsched");
+    check(pthread_attr_setschedpolicy(&attr_, SCHED_FIFO),
+          "pthread_attr_setschedpolicy");
 
     sched_param param{};
     param.sched_priority = priority;
     check(pthread_attr_setschedparam(&attr_, &param),
           "pthread_attr_setschedparam");
+
+    verify_fifo(priority);
   }
 
   const pthread_attr_t *get() const noexcept { return &attr_; }
 
 private:
+  // Set-then-verify: a successful setter call does not prove the intended
+  // state was reached (e.g. calling the wrong setter whose argument happens
+  // to be a valid value for it). Read everything back through the getters.
+  void verify_fifo(int priority) const {
+    int inherit{};
+    check(pthread_attr_getinheritsched(&attr_, &inherit),
+          "pthread_attr_getinheritsched");
+    if (inherit != PTHREAD_EXPLICIT_SCHED) {
+      throw std::logic_error{"attr verify: inheritsched is not EXPLICIT"};
+    }
+
+    int policy{};
+    check(pthread_attr_getschedpolicy(&attr_, &policy),
+          "pthread_attr_getschedpolicy");
+    if (policy != SCHED_FIFO) {
+      throw std::logic_error{fmt::format(
+          "attr verify: policy is {}, expected SCHED_FIFO",
+          policy_name(policy))};
+    }
+
+    sched_param param{};
+    check(pthread_attr_getschedparam(&attr_, &param),
+          "pthread_attr_getschedparam");
+    if (param.sched_priority != priority) {
+      throw std::logic_error{fmt::format(
+          "attr verify: priority is {}, expected {}",
+          param.sched_priority, priority)};
+    }
+  }
+
   pthread_attr_t attr_{};
 };
 
@@ -174,7 +207,7 @@ extern "C" void *pthread_entry(void *arg) noexcept {
   auto *args = static_cast<WorkerArgs *>(arg);
   try {
     // No elevation needed, the thread was born SCHED_FIFO.
-    worker_loop(args->stop, "phtread_worker");
+    worker_loop(args->stop, "pthread_worker");
   } catch (const std::exception &e) {
     fmt::print(stderr, "pthread_entry: {}\n", e.what());
   }
