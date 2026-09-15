@@ -279,6 +279,36 @@ cd build/examples
 sudo ./dpdk-helloworld -l 0-1 -n 2
 ```
 
+## IOMMU
+
+To know your iommu:  
+```bash
+readlink /sys/bus/pci/devices/0000:81:00.0/iommu
+```
+
+Output:  
+```bash
+../../../../kernel/iommu_groups/21
+```
+
+Inspect the group:  
+```bash
+ls -l /sys/kernel/iommu_groups/21/devices
+```
+
+Output:  
+```bash
+total 0
+lrwxrwxrwx 1 root root 0 Sep 15 21:54 0000:81:00.0 -> ../../../../devices/pci0000:80/0000:80:1c.0/0000:81:00.0
+```
+
+This shows the PCI devices sharing the same IOMMU isolation boundary. If your
+physical NIC shares an IOMMU group with another device, do not randomly unbind
+the other device.  
+
+VFIO has restrictions based on IOMMU grouping, and physical devices may require
+appropriate group ownership.  
+
 ## Reference:
 
 - https://www.youtube.com/watch?v=0yDdMWQPCOI
