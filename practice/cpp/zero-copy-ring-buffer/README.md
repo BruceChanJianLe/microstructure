@@ -47,3 +47,7 @@ Why the `-idirafter` flag?
 - **Safely Bridges User/Kernel Headers**: For drivers that share API files with user applications, it allows those shared directories to be appended safely without overriding core kernel code.
 
 ## Create Userspace Receiver
+
+```bash
+gcc -O2 -Wall -Wextra receiver.c -o receiver $(pkg-config --cflags --libs libxdp libbpf)
+```

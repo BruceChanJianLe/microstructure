@@ -21,6 +21,7 @@ static volatile sig_atomic_t running = 1;
 
 static void stop(int sig)
 {
+    (void)sig;
     running = 0;
 }
 
@@ -107,9 +108,9 @@ int main(int argc, char **argv)
     }
 
     uint32_t idx;
-    int ret = xsk_ring_prod__reserve(&fill, NUM_FRAMES, &idx);
+    int ret = xsk_ring_prod__reserve(&fill, FILL_SIZE, &idx);
 
-    if (ret != NUM_FRAMES) {
+    if (ret != FILL_SIZE) {
         fprintf(stderr, "Unable to reserve FILL ring entries\n");
         xsk_socket__delete(xsk);
         xsk_umem__delete(umem);
@@ -117,20 +118,21 @@ int main(int argc, char **argv)
         return 1;
     }
 
-    for (int i = 0; i < NUM_FRAMES; i++) {
+    for (int i = 0; i < FILL_SIZE; i++) {
         *xsk_ring_prod__fill_addr(&fill, idx++) =
-        i * FRAME_SIZE;
+        (uint64_t)i * FRAME_SIZE;
     }
 
-    xsk_ring_prod__submit(&fill, NUM_FRAMES);
+    xsk_ring_prod__submit(&fill, FILL_SIZE);
 
     printf("AF_XDP zero-copy receiver started on %s queue %u\n",
         ifname, queue);
 
     unsigned long packets = 0;
+    unsigned long next_report = 10000;
 
     while (running) {
-        uint32_t rx_idx;
+        uint32_t rx_idx, fill_idx;
         unsigned int received =
         xsk_ring_cons__peek(&rx, 64, &rx_idx);
 
@@ -138,6 +140,10 @@ int main(int argc, char **argv)
             usleep(1000);
             continue;
         }
+
+        // Reserve space to hand the received frames back to the kernel
+        while (xsk_ring_prod__reserve(&fill, received, &fill_idx) != received)
+            ;
 
         for (unsigned int i = 0; i < received; i++) {
             const struct xdp_desc *desc =
@@ -148,13 +154,17 @@ int main(int argc, char **argv)
 
             (void)packet;
 
+            *xsk_ring_prod__fill_addr(&fill, fill_idx + i) = desc->addr;
+
             packets++;
         }
 
         xsk_ring_cons__release(&rx, received);
+        xsk_ring_prod__submit(&fill, received);
 
-        if ((packets % 10000) == 0) {
+        if (packets >= next_report) {
             printf("Received packets: %lu\n", packets);
+            next_report += 10000;
         }
     }
 
