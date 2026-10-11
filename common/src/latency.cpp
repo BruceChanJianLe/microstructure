@@ -53,7 +53,7 @@ LatencySummary LatencyRecorder::summarize() const {
   out.p50 = percentile(sorted, 50.0);
   out.p90 = percentile(sorted, 90.0);
   out.p99 = percentile(sorted, 99.0);
-  out.p999 = percentile(sorted, 999.0);
+  out.p999 = percentile(sorted, 99.9);
 
   const long double total = std::accumulate(
       sorted.begin(), sorted.end(), 0.0L, [](long double acc, std::int64_t v) {
