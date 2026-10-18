@@ -1,11 +1,11 @@
-# stack/common: building blocks every other module uses (Module 1).
+# common: building blocks every other module uses.
 find_package(Threads REQUIRED)
 
 add_library(hft_common
   src/clock.cpp
-  # src/cpu.cpp
+  src/cpu.cpp
   # src/host_profile.cpp
-  # src/hugepages.cpp
+  src/hugepages.cpp
   src/latency.cpp)
   # src/service.cpp)
 add_library(hft::common ALIAS hft_common)
@@ -17,11 +17,11 @@ hft_target_defaults(hft_common)
 if(HFT_BUILD_TESTS)
   add_executable(hft_common_tests
     test/clock_test.cpp
-    # test/cpu_test.cpp
+    test/cpu_test.cpp
     # test/host_profile_test.cpp
-    # test/hugepages_test.cpp
-    test/latency_test.cpp)
-    # test/measure_test.cpp
+    test/hugepages_test.cpp
+    test/latency_test.cpp
+    test/measure_test.cpp)
     # test/service_test.cpp)
   target_link_libraries(hft_common_tests PRIVATE hft::common GTest::gtest_main)
   # The venue's profile and kernel command line as shipped, checked against each other.

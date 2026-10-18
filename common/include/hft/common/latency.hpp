@@ -1,4 +1,5 @@
 #pragma once
+
 // Latency samples and their percentiles.
 //
 // LatencyRecorder reserves and touches all of its memory up front, so

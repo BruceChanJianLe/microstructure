@@ -1,4 +1,5 @@
 #pragma once
+
 // A small timing harness: warm up, time each call, keep every sample.
 //
 // It fixes the three classic mistakes of a hand-rolled timer:
@@ -33,7 +34,7 @@ template <class T>
 // Forces pending memory writes to be treated as observable
 inline void clobber_memory() noexcept { asm volatile("" : : : "memory"); }
 
-struct TimingOption {
+struct TimingOptions {
   std::size_t samples = 10'000; // timed calls kept as samples
   std::size_t warmup = 1'000;   // untimed calls made first
 };
@@ -42,7 +43,7 @@ struct TimingOption {
 // nanoseconds, measured with steady_clock. The clock read may costs tens of ns
 // so for operations that short, time a batch inside fn and divide
 template <class Fn>
-[[nodiscard]] LatencySummary time_calls(Fn&& fn, TimingOption options = {}) {
+[[nodiscard]] LatencySummary time_calls(Fn&& fn, TimingOptions options = {}) {
   LatencyRecorder recorder(options.samples);
 
   for (std::size_t i = 0; i < options.warmup; ++i) {

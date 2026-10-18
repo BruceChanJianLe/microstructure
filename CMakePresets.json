@@ -34,7 +34,7 @@
     {
       "name": "tsan",
       "inherits": "base",
-      "displayName": "Debug + ThreadSanitizer (for the concurrent code from Module 3 on)",
+      "displayName": "Debug + ThreadSanitizer (for the concurrent code)",
       "cacheVariables": {
         "CMAKE_BUILD_TYPE": "Debug",
         "HFT_SANITIZE": "thread",

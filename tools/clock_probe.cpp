@@ -125,7 +125,7 @@ std::uint64_t sim_workload() {
 
 void retime_sim() {
   const auto s = hft::time_calls(sim_workload, {.samples = 200, .warmup = 20});
-  std::printf("Lab 6 workload, 200 samples after 20 warm-up calls\n");
+  std::printf("Sim workload, 200 samples after 20 warm-up calls\n");
   print_summary("per call:", s, "ns");
 #if defined(NDEBUG)
   std::printf("  (optimized build)\n");

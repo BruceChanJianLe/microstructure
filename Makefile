@@ -10,7 +10,7 @@
 verify:
 	cmake --workflow --preset release
 	cmake --workflow --preset asan
-	cmake --workflow --preset tsan  # concurrent code (stack/core) from Module 3 on
+	cmake --workflow --preset tsan  # concurrent code (core)
 
 ci: verify
 	cmake --workflow --preset clang
