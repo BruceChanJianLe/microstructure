@@ -24,7 +24,7 @@ namespace hft::net {
 
 // Where a timestamp came from, and so which clokc it is on.
 // Only stamps on one clock can be subtracted: see hop() in timestamping.hpp
-enum class StampKid : std::uint8_t {
+enum class StampKind : std::uint8_t {
   none,
   // kernel's software receive stamp: CLOCK_REALTIME, ns
   kernel_realtime,
@@ -46,7 +46,7 @@ struct Datagram {
   std::uint64_t rx_ticks = 0;
   // backend timestamp, see stamp_kind
   std::int64_t stamp_ns = 0;
-  StampKid stamp_kind = StampKid::none;
+  StampKind stamp_kind = StampKind::none;
   // the NIC's hardware receive stamp (StampKind::nic_phc); 0 if none
   std::int64_t nic_stamped_ns = 0;
 };

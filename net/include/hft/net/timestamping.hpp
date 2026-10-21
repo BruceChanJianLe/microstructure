@@ -50,7 +50,7 @@ struct RxStamps {
 // A timestamp and the clock it is on.
 struct Stamp {
   std::int64_t ns = 0;
-  StampKid kind = StampKid::none;
+  StampKind kind = StampKind::none;
 };
 
 // to - from, when both stamps exist and are on one clock (the kernel's
