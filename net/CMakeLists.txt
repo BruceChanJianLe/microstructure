@@ -24,9 +24,21 @@ endif()
 #   hft_target_defaults(hft_net_bench)
 # endif()
 
-# The DPDK backend, when libdpdk is installed.
+# Find dpdk from root (please refer to readme)
+# use HFT_DPDK_INSTALL_DIR to point to other path.
 option(HFT_WITH_DPDK "Build the DPDK PacketSource when pkg-config finds libdpdk" ON)
+set(HFT_DPDK_INSTALL_DIR "${PROJECT_SOURCE_DIR}/dpdk/install"
+  CACHE PATH "Local DPDK install prefix (meson install --destdir/prefix)")
 if(HFT_WITH_DPDK)
+  if(IS_DIRECTORY "${HFT_DPDK_INSTALL_DIR}/lib/x86_64-linux-gnu")
+    set(_dpdk_libdir "${HFT_DPDK_INSTALL_DIR}/lib/x86_64-linux-gnu")
+  else()
+    set(_dpdk_libdir "${HFT_DPDK_INSTALL_DIR}/lib")
+  endif()
+  if(IS_DIRECTORY "${_dpdk_libdir}/pkgconfig")
+    set(ENV{PKG_CONFIG_PATH} "${_dpdk_libdir}/pkgconfig:$ENV{PKG_CONFIG_PATH}")
+  endif()
+
   find_package(PkgConfig QUIET)
   if(PkgConfig_FOUND)
     pkg_check_modules(DPDK QUIET IMPORTED_TARGET libdpdk)
