@@ -6,3 +6,16 @@ hft_target_defaults(clock_probe)
 add_executable(host_check host_check.cpp)
 target_link_libraries(host_check PRIVATE hft::common)
 hft_target_defaults(host_check)
+
+# Receive-path benchmark: a sender and a receiver.
+add_executable(mcast_send mcast_send.cpp)
+target_link_libraries(mcast_send PRIVATE hft::net)
+hft_target_defaults(mcast_send)
+
+# add_executable(rx_bench rx_bench.cpp)
+# target_link_libraries(rx_bench PRIVATE hft::net)
+# if(TARGET hft::net_dpdk)
+#   target_link_libraries(rx_bench PRIVATE hft::net_dpdk)
+#   target_compile_definitions(rx_bench PRIVATE HFT_HAVE_DPDK=1)
+# endif()
+# hft_target_defaults(rx_bench)
