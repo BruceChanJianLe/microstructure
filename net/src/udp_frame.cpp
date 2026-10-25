@@ -1,5 +1,7 @@
 #include "hft/net/udp_frame.hpp"
 
+#include <cstddef>
+#include <cstdint>
 #include <cstring>
 
 namespace hft::net {

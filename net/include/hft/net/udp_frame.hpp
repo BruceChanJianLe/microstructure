@@ -22,20 +22,20 @@ enum class FrameError : std::uint8_t {
   bad_udp_length,
 };
 
-[[nodiscard]] const char* to_string(FrameError error) noexcept;
+[[nodiscard]] const char *to_string(FrameError error) noexcept;
 
 struct UdpFrame {
-  std::uint32_t src_addr = 0;  // host byte order
+  std::uint32_t src_addr = 0; // host byte order
   std::uint32_t dst_addr = 0;
   std::uint16_t src_port = 0;
   std::uint16_t dst_port = 0;
-  std::uint16_t vlan = 0;      // 802.1Q VLAN id, 0 when untagged
+  std::uint16_t vlan = 0; // 802.1Q VLAN id, 0 when untagged
   std::span<const std::byte> payload;
 };
 
 struct ParsedFrame {
   FrameError error = FrameError::ok;
-  UdpFrame frame;  // meaningful only when error == ok
+  UdpFrame frame; // meaningful only when error == ok
 
   [[nodiscard]] bool ok() const noexcept { return error == FrameError::ok; }
 };
@@ -44,7 +44,8 @@ struct ParsedFrame {
 // returns a view of the UDP payload. Never reads outside `frame`. Checksums
 // are not verified: the NIC already checked the Ethernet CRC, and IPv4/UDP
 // checksum offload is configured per NIC.
-[[nodiscard]] ParsedFrame parse_udp_frame(std::span<const std::byte> frame) noexcept;
+[[nodiscard]] ParsedFrame
+parse_udp_frame(std::span<const std::byte> frame) noexcept;
 
 struct FrameSpec {
   std::uint8_t dst_mac[6] = {};
@@ -56,18 +57,21 @@ struct FrameSpec {
   std::uint8_t ttl = 1;
 };
 
-// Ethernet multicast MAC for an IPv4 group: 01:00:5e + low 23 bits of the group.
+// Ethernet multicast MAC for an IPv4 group: 01:00:5e + low 23 bits of the
+// group.
 void multicast_mac(std::uint32_t group, std::uint8_t (&mac)[6]) noexcept;
 
 // Size of the frame build_udp_frame() writes for a payload of `payload_size`.
-[[nodiscard]] constexpr std::size_t udp_frame_size(std::size_t payload_size) noexcept {
+[[nodiscard]] constexpr std::size_t
+udp_frame_size(std::size_t payload_size) noexcept {
   return 14 + 20 + 8 + payload_size;
 }
 
 // Writes an untagged Ethernet + IPv4 (with header checksum) + UDP frame
 // carrying `payload` into `out` and returns its size, or 0 when `out` is too
 // small or the payload does not fit in one IPv4 packet.
-[[nodiscard]] std::size_t build_udp_frame(std::span<std::byte> out, const FrameSpec& spec,
-                                          std::span<const std::byte> payload) noexcept;
+[[nodiscard]] std::size_t
+build_udp_frame(std::span<std::byte> out, const FrameSpec &spec,
+                std::span<const std::byte> payload) noexcept;
 
-}  // namespace hft::net
+} // namespace hft::net
