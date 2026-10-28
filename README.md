@@ -47,3 +47,27 @@ received 99995 measured messages
 > the host profile from Bridge 8.4. DPDK or busy polling, which removes the
 > wake-up, is the other.
 
+## Hardware Loop
+
+One type-c ethernet to laptop ethernet port.  
+
+List they type-c port first:  
+```bash
+ip -br link
+```
+
+Setup a separate network namespace:  
+```bash
+sudo ip netns add txns
+sudo ip link set <usb> netns txns
+sudo ip -n txns addr add 10.88.0.1/24 dev <usb>
+sudo ip -n txns link set <usb> up
+```
+
+To test:  
+```bash
+# Terminal 1
+sudo ./rx_bench --backend dpdk --eal "-l 2 -a 0000:81:00.0" --group 239.255.0.1:5001 --count  100000 --cpu 2 --fifo 10
+# Terminal 2
+sudo ip netns exec txns ./mcast_send --group 239.255.0.1:5001 --interface 10.88.0.1 --ttl 1  --rate 10000 --count 101000 --cpu 4
+```
