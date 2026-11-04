@@ -25,7 +25,7 @@ if(HFT_BUILD_TESTS)
 endif()
 
 add_subdirectory(common)
-# add_subdirectory(core)
+add_subdirectory(core)
 # add_subdirectory(telemetry)
 add_subdirectory(net)
 # add_subdirectory(fix)
