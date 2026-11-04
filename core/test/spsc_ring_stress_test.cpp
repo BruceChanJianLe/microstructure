@@ -242,14 +242,14 @@ template <std::size_t Capacity> void random_burst_and_stalls() {
             }
           }
           sent.store(seq, std::memory_order_release);
-          done.store(seq, std::memory_order_release);
+          done.store(true, std::memory_order_release);
         });
 
     producer.thread.join();
     consumer.thread.join();
     record_placement(producer, consumer, cores);
 
-    EXPECT_EQ(sent.load(), 0u);
+    EXPECT_GT(sent.load(), 0u);
     EXPECT_EQ(received, sent.load());
     EXPECT_EQ(out_of_order, 0u);
     EXPECT_EQ(torn, 0u);

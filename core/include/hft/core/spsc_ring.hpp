@@ -32,6 +32,7 @@
 #include <cstddef>
 #include <new>
 #include <type_traits>
+#include <utility>
 
 #include "hft/core/cache_line.hpp"
 
@@ -51,9 +52,9 @@ public:
 
   // Destroys the elements still in the ring. Not thread safe.
   ~SpscRing() {
-    // while (front() != nullptr) {
-    //   pop();
-    // }
+    while (front() != nullptr) {
+      pop();
+    }
   }
 
   [[nodiscard]] static constexpr std::size_t capacity() noexcept {
@@ -75,6 +76,7 @@ public:
     }
     ::new (static_cast<void *>(slots_[tail & kMask].bytes))
         T(std::forward<Args>(args)...);
+    tail_.store(tail + 1, std::memory_order_release);
     return true;
   }
 
@@ -109,12 +111,12 @@ public:
            "SpscRing::pop() needs an element: check front() first");
     element(head)->~T();
     // The slot is free once we are done with it
-    head_.store(head_ + 1, std::memory_order_release);
+    head_.store(head + 1, std::memory_order_release);
   }
 
   // Moves the front element into `out`. Returns false when the ring is empty.
-  bool try_pop(T& out) noexcept(std::is_nothrow_move_assignable_v<T>) {
-    T* value = front();
+  bool try_pop(T &out) noexcept(std::is_nothrow_move_assignable_v<T>) {
+    T *value = front();
     if (value == nullptr) {
       return false;
     }
