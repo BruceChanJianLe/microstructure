@@ -147,8 +147,10 @@ TEST(SpscRingStress, DeliversEveryMessageOnceAndInOrder) {
 struct Token {
   static inline std::atomic<long> alive{0};
   Token() noexcept { alive.fetch_add(1, std::memory_order_relaxed); }
-  Token(const Token&) noexcept { alive.fetch_add(1, std::memory_order_relaxed); }
-  Token& operator=(const Token&) noexcept = default;
+  Token(const Token &) noexcept {
+    alive.fetch_add(1, std::memory_order_relaxed);
+  }
+  Token &operator=(const Token &) noexcept = default;
   ~Token() { alive.fetch_sub(1, std::memory_order_relaxed); }
 };
 
@@ -159,7 +161,110 @@ struct Tracked {
 };
 
 double stress_seconds() {
-  const char* text = std::getenv("HFT_STRESS_SECONDS");
+  const char *text = std::getenv("HFT_STRESS_SECONDS");
   return text != nullptr ? std::strtod(text, nullptr) : 1.0;
 }
+
+template <std::size_t Capacity> void random_burst_and_stalls() {
+  const auto duration_ns = static_cast<std::int64_t>(stress_seconds() * 1e9);
+  {
+    auto ring = std::make_unique<SpscRing<Tracked, Capacity>>();
+    const TwoCores cores = two_cores();
+    std::atomic<bool> done{false};
+    std::atomic<std::uint64_t> sent{0};
+    std::uint64_t received = 0, out_of_order = 0, torn = 0;
+
+    auto consumer =
+        hft::start_placed_thread(cores.consumer, [&](std::stop_token) {
+          std::mt19937_64 rng(2);
+          std::uint64_t expected = 0;
+
+          const auto check = [&](const Tracked &m) {
+            if (m.seq != expected) {
+              ++out_of_order;
+            }
+            if (m.check != checksum(m.seq)) {
+              ++torn;
+            }
+            expected = m.seq + 1;
+            ++received;
+          };
+
+          const std::int64_t deadline =
+              hft::steady_ns() + duration_ns + kTimeoutNs;
+          while (!(done.load(std::memory_order_acquire) &&
+                   received == sent.load(std::memory_order_acquire))) {
+            if (hft::steady_ns() > deadline) {
+              break;
+            }
+            const auto batch = rng() % (2 * Capacity) + 1;
+            const bool in_place = rng() % 2 == 0;
+            for (std::uint64_t i = 0; i < batch; ++i) {
+              if (in_place) {
+                const Tracked *m = ring->front();
+                if (m == nullptr) {
+                  break;
+                }
+                check(*m);
+                ring->pop();
+              } else {
+                Tracked m;
+                if (!ring->try_pop(m)) {
+                  break;
+                }
+                check(m);
+              }
+            }
+            for (auto spin = rng() % 64; spin > 0; --spin) {
+              std::atomic_signal_fence(std::memory_order_seq_cst);
+            }
+          }
+        });
+
+    auto producer =
+        hft::start_placed_thread(cores.producer, [&](std::stop_token) {
+          std::mt19937_64 rng(1);
+          std::uint64_t seq = 0;
+          const std::int64_t end = hft::steady_ns() + duration_ns;
+          while (hft::steady_ns() < end) {
+            const auto burst = rng() % (2 * Capacity) + 1;
+            for (std::uint64_t i = 0; i < burst; ++i) {
+              Tracked m;
+              m.seq = seq;
+              m.check = checksum(seq);
+              if (!ring->try_push(m)) {
+                break;
+              }
+              ++seq;
+            }
+            for (auto spin = rng() % 64; spin > 0; --spin) {
+              std::atomic_signal_fence(std::memory_order_seq_cst);
+            }
+          }
+          sent.store(seq, std::memory_order_release);
+          done.store(seq, std::memory_order_release);
+        });
+
+    producer.thread.join();
+    consumer.thread.join();
+    record_placement(producer, consumer, cores);
+
+    EXPECT_EQ(sent.load(), 0u);
+    EXPECT_EQ(received, sent.load());
+    EXPECT_EQ(out_of_order, 0u);
+    EXPECT_EQ(torn, 0u);
+    ::testing::Test::RecordProperty("message", std::to_string(received));
+  }
+  // every copy the ring made was destroyed exactly once
+  EXPECT_EQ(Token::alive.load(), 0);
+}
+
+TEST(SpscRingStress, SurvivesRandomBurstsAndStallsWithTwoSlots) {
+  random_burst_and_stalls<2>();
+}
+
+TEST(SpscRingStress, SurvivesRandomBurstsAndStallsWith64Slots) {
+  random_burst_and_stalls<64>();
+}
+
 } // namespace
