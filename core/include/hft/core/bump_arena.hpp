@@ -54,6 +54,8 @@ public:
     unpoison(begin_, capacity_);
   }
 
+  // \return bytes aligned to `alignment` (a power of two)
+  // or nullptr if they do not fit in what is left
   [[nodiscard]] void *
   allocate(std::size_t bytes,
            std::size_t alignment = alignof(std::max_align_t)) noexcept {
@@ -65,9 +67,43 @@ public:
     if (std::align(alignment, bytes, p, space) == nullptr) {
       return nullptr;
     }
-    next_ = static_cast<std::byte*>(p) + bytes;
+    next_ = static_cast<std::byte *>(p) + bytes;
     unpoison(p, bytes);
     return p;
+  }
+
+  // Constructs a T in the arena;
+  // \return a nullptr when it does not fit.
+  // \attention The arena never runs destructors, so T must not need one.
+  template <class T, class... Args> [[nodiscard]] T *make(Args &&...args) {
+    static_assert(std::is_trivially_destructible_v<T>,
+                  "BumpArena never runs destructors (make): store trivially "
+                  "destructible types");
+    void *p = allocate(sizeof(T), alignof(T));
+    return p == nullptr ? nullptr : ::new (p) T(std::forward<Args>(args)...);
+  }
+
+  // `count` value-initialized Ts;
+  // \return an empty span when they do not fit.
+  template <class T> [[nodiscard]] std::span<T> make_array(std::size_t count) {
+    static_assert(std::is_trivially_destructible_v<T>,
+                  "BumpArena never runs destructors (make_array): store "
+                  "trivially destructible types");
+    if (count > capacity_ / sizeof(T)) return {};
+
+    void* p = allocate(count * sizeof(T), alignof(T));
+    if (p == nullptr) return {};
+    T* first = static_cast<T*>(p);
+    for (std::size_t i = 0; i < count; ++i) {
+      ::new (static_cast<void*>(first + i)) T();
+    }
+    return {first, count};
+  }
+
+  // Releases everything allocated so far. Pointers into the arena dangle.
+  void reset() noexcept {
+    next_ = begin_;
+    poison(begin_, capacity_);
   }
 
   [[nodiscard]] std::size_t capacity() const noexcept { return capacity_; }
