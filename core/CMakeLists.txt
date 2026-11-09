@@ -23,9 +23,9 @@ if(HFT_BUILD_TESTS)
   gtest_discover_tests(hft_core_alloc_tests DISCOVERY_MODE PRE_TEST)
 
   # A deliberate data race for ThreadSanitizer to report: not a test.
-  # add_executable(hft_core_race_demo test/race_demo.cpp)
-  # target_link_libraries(hft_core_race_demo PRIVATE Threads::Threads)
-  # hft_target_defaults(hft_core_race_demo)
+  add_executable(hft_core_race_demo test/race_demo.cpp)
+  target_link_libraries(hft_core_race_demo PRIVATE Threads::Threads)
+  hft_target_defaults(hft_core_race_demo)
 endif()
 
 if(HFT_BUILD_BENCHMARKS)
