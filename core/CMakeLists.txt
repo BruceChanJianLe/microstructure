@@ -9,7 +9,7 @@ if(HFT_BUILD_TESTS)
   add_executable(hft_core_tests
     # test/byte_reader_test.cpp
     test/memory_test.cpp
-    # test/price_levels_test.cpp
+    test/price_levels_test.cpp
     test/spsc_ring_stress_test.cpp
     test/spsc_ring_test.cpp)
   target_link_libraries(hft_core_tests PRIVATE hft::core GTest::gtest_main)
@@ -29,8 +29,7 @@ if(HFT_BUILD_TESTS)
 endif()
 
 if(HFT_BUILD_BENCHMARKS)
-  # add_executable(hft_core_bench bench/book_bench.cpp bench/memory_bench.cpp bench/ring_bench.cpp)
-  add_executable(hft_core_bench bench/memory_bench.cpp bench/ring_bench.cpp)
+  add_executable(hft_core_bench bench/book_bench.cpp bench/memory_bench.cpp bench/ring_bench.cpp)
   target_link_libraries(hft_core_bench PRIVATE hft::core benchmark::benchmark_main)
   hft_target_defaults(hft_core_bench)
 endif()
