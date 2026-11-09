@@ -7,7 +7,7 @@ target_link_libraries(hft_core INTERFACE hft::common)
 
 if(HFT_BUILD_TESTS)
   add_executable(hft_core_tests
-    # test/byte_reader_test.cpp
+    test/byte_reader_test.cpp
     test/memory_test.cpp
     test/price_levels_test.cpp
     test/spsc_ring_stress_test.cpp
@@ -17,10 +17,10 @@ if(HFT_BUILD_TESTS)
   gtest_discover_tests(hft_core_tests DISCOVERY_MODE PRE_TEST)
 
   # Replaces the global operator new to count allocations: its own program.
-  # add_executable(hft_core_alloc_tests test/no_allocation_test.cpp)
-  # target_link_libraries(hft_core_alloc_tests PRIVATE hft::core GTest::gtest_main)
-  # hft_target_defaults(hft_core_alloc_tests)
-  # gtest_discover_tests(hft_core_alloc_tests DISCOVERY_MODE PRE_TEST)
+  add_executable(hft_core_alloc_tests test/no_allocation_test.cpp)
+  target_link_libraries(hft_core_alloc_tests PRIVATE hft::core GTest::gtest_main)
+  hft_target_defaults(hft_core_alloc_tests)
+  gtest_discover_tests(hft_core_alloc_tests DISCOVERY_MODE PRE_TEST)
 
   # A deliberate data race for ThreadSanitizer to report: not a test.
   # add_executable(hft_core_race_demo test/race_demo.cpp)
