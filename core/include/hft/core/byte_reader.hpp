@@ -32,17 +32,21 @@ namespace hft::core {
 
 namespace detail {
 
-template <class T> constexpr T load_le(const std::byte *p) noexcept {
+template <class T, std::size_t N = sizeof(T)>
+constexpr T load_le(const std::byte *p) noexcept {
+  static_assert(N <= sizeof(T));
   T value = 0;
-  for (std::size_t i = 0; i < sizeof(T); ++i) {
+  for (std::size_t i = 0; i < N; ++i) {
     value |= static_cast<T>(std::to_integer<T>(p[i]) << (8 * i));
   }
   return value;
 }
 
-template <class T> constexpr T load_be(const std::byte *p) noexcept {
+template <class T, std::size_t N = sizeof(T)>
+constexpr T load_be(const std::byte *p) noexcept {
+  static_assert(N <= sizeof(T));
   T value = 0;
-  for (std::size_t i = 0; i < sizeof(T); ++i) {
+  for (std::size_t i = 0; i < N; ++i) {
     value = static_cast<T>((value << 8) | std::to_integer<T>(p[i]));
   }
   return value;
@@ -69,6 +73,10 @@ constexpr std::uint32_t load_be32(const std::byte *p) noexcept {
 constexpr std::uint64_t load_be64(const std::byte *p) noexcept {
   return detail::load_be<std::uint64_t>(p);
 }
+// Six bytes, big endian: an ITCH timestamp (nanoseconds since midnight).
+constexpr std::uint64_t load_be48(const std::byte *p) noexcept {
+  return detail::load_be<std::uint64_t, 6>(p);
+}
 
 class ByteReader {
   // The helpers comes first: Clang can only use a member template in a
@@ -85,12 +93,13 @@ class ByteReader {
     return true;
   }
 
-  template <class T> constexpr T read(bool big_endian) noexcept {
+  template <class T, std::size_t N = sizeof(T)>
+  constexpr T read(bool big_endian) noexcept {
     if (!take(sizeof(T))) {
       return 0;
     }
-    const std::byte *p = data_.data() + (pos_ - sizeof(T));
-    return big_endian ? detail::load_be<T>(p) : detail::load_le<T>(p);
+    const std::byte *p = data_.data() + (pos_ - N);
+    return big_endian ? detail::load_be<T, N>(p) : detail::load_le<T, N>(p);
   }
 
 public:
