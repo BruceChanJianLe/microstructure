@@ -97,6 +97,11 @@ public:
     valid_ = !r.failed() && r.remaining() == 0;
   }
 
+  [[nodiscard]] constexpr bool valid() const noexcept { return valid_; }
+  [[nodiscard]] constexpr const PacketHeader &header() const noexcept {
+    return header_;
+  }
+
   // Calls f(sequence, message) for each message, in order.
   // Only for a valid() packet.
   template <class F> constexpr void for_each(F &&f) const {
