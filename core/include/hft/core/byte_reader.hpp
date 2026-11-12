@@ -95,7 +95,7 @@ class ByteReader {
 
   template <class T, std::size_t N = sizeof(T)>
   constexpr T read(bool big_endian) noexcept {
-    if (!take(sizeof(T))) {
+    if (!take(N)) {
       return 0;
     }
     const std::byte *p = data_.data() + (pos_ - N);
