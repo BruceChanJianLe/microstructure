@@ -113,6 +113,9 @@ public:
   constexpr std::uint16_t be16() noexcept { return read<std::uint16_t>(true); }
   constexpr std::uint32_t be32() noexcept { return read<std::uint32_t>(true); }
   constexpr std::uint64_t be64() noexcept { return read<std::uint64_t>(true); }
+  constexpr std::uint64_t be48() noexcept {
+    return read<std::uint64_t, 6>(true);
+  }
 
   // The next n bytes as a view into the input (nothing is copied) or an
   // empty span and failed() when fewer than n remain.
