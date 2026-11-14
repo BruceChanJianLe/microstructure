@@ -19,3 +19,8 @@ if(TARGET hft::net_dpdk)
   target_compile_definitions(rx_bench PRIVATE HFT_HAVE_DPDK=1)
 endif()
 hft_target_defaults(rx_bench)
+
+# Market data: the ITCH publisher and the feed handler.
+add_executable(itch_publish itch_publish.cpp)
+target_link_libraries(itch_publish PRIVATE hft::md hft::net)
+hft_target_defaults(itch_publish)

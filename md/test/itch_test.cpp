@@ -136,7 +136,7 @@ struct Recorder {
 TEST(Itch, AHandlerOnlySeesTheMessagesItAsksFor) {
   struct OnlyDeletes {
     int deletes = 0;
-    void on(const OrderDelete&) { ++deletes; }
+    void on(const OrderDelete &) { ++deletes; }
   } h;
   EXPECT_EQ(decode(from_hex(kAdd), h), Decoded::skipped);
   EXPECT_EQ(decode(from_hex(kDelete), h), Decoded::handled);
@@ -144,4 +144,104 @@ TEST(Itch, AHandlerOnlySeesTheMessagesItAsksFor) {
   EXPECT_EQ(decode(from_hex(kSystemEvent), h), Decoded::skipped);
   EXPECT_EQ(h.deletes, 1);
 }
+
+TEST(Itch, RejectsUnknownTypesAndWrongLengths) {
+  Recorder r;
+  auto add = from_hex(kAdd);
+  EXPECT_EQ(decode(std::span<const std::byte>(add).first(35), r),
+            Decoded::bad_length);
+  add.push_back(std::byte{0});
+  EXPECT_EQ(decode(add, r), Decoded::bad_length);
+  add[0] = std::byte{'Z'};
+  EXPECT_EQ(decode(add, r), Decoded::unknown_type);
+  EXPECT_EQ(decode(std::span<const std::byte>{}, r), Decoded::bad_length);
+  EXPECT_TRUE(r.adds.empty());
+}
+
+TEST(Itch, EncodeRefusesABufferThatIsTooSmall) {
+  std::array<std::byte, 35> small{};
+  EXPECT_EQ(encode(AddOrder{}, small), 0u);
+  EXPECT_EQ(encode(OrderDelete{}, small), 19u);
+}
+
+TEST(Itch, EncodeRefusesFieldsOutsideItchsRange) {
+  std::array<std::byte, 64> buf{};
+  AddOrder m{
+      {0, 1, 0, kNanosPerDay - 1}, 1, 'B', 100, alpha<8>("AAPL"), kMaxPrice};
+  // The last nanosecond of the day, the highest price
+  EXPECT_EQ(encode(m, buf), 36u);
+  m.price = kMaxPrice + 1;
+  EXPECT_EQ(encode(m, buf), 0u);
+  m.price = 100;
+  // not a time of day: it would be cut to 48 bits
+  m.header.timestamp = kNanosPerDay;
+  EXPECT_EQ(encode(m, buf), 0u);
+  EXPECT_EQ(encode(OrderReplace{{0, 1, 0, 5}, 1, 2, 10, kMaxPrice + 1}, buf),
+            0u);
+}
+
+TEST(Itch, ElapsedSinceATimestampSurvivesMidnight) {
+  // 2026-10-04 00:00:00 UTC, ns since the epoch
+  constexpr std::int64_t midnight = 1'791'072'000'000'000'000;
+  constexpr std::int64_t noon = midnight + 43'200'000'000'000;
+  static_assert(elapsed_since(43'200'000'000'000, noon + 1'500) == 1'500);
+  // a clock slightly behind the publisher's
+  EXPECT_EQ(elapsed_since(43'200'000'000'001, noon), -1);
+  // 23:59:59.9999999 to 00:00:00.0000001
+  EXPECT_EQ(elapsed_since(kNanosPerDay - 100, midnight + 100), 200);
+  // and the other way round
+  EXPECT_EQ(elapsed_since(100, midnight - 100), -200);
+  EXPECT_EQ(elapsed_since(0, midnight), 0);
+}
+
+TEST(Itch, EveryTypeOfTheSpecDecodesOrIsSkippedAtItsLength) {
+  Recorder r;
+  for (const char type : std::string_view("SRHYLVWKJhAFECXDUPQBINO")) {
+    std::vector<std::byte> m(message_length(type), std::byte{0});
+    ASSERT_GT(m.size(), 0u) << type;
+    m[0] = static_cast<std::byte>(type);
+    const Decoded d = decode(m, r);
+    EXPECT_TRUE(d == Decoded::handled || d == Decoded::skipped) << type;
+  }
+}
+
+TEST(Itch, RandomBytesNeverReadOutOfBounds) {
+  // Run under the asan preset: any read past the span is a crash there.
+  std::mt19937_64 rng(42);
+  Recorder r;
+  std::vector<std::byte> m;
+  for (int i = 0; i < 100'000; ++i) {
+    m.resize(rng() % 64);
+    for (auto &b : m) {
+      b = static_cast<std::byte>(rng());
+    }
+
+    if (!m.empty() && rng() % 2 == 0) {
+      m[0] = static_cast<std::byte>("AFEXDUPCR"[rng() % 9]);
+    }
+
+    (void)decode(m, r);
+  }
+  SUCCEED();
+}
+
+// decode() and encode() also run at compile time.
+constexpr bool round_trips_at_compile_time() {
+  std::array<std::byte, 64> buffer{};
+  const std::size_t n =
+      encode(OrderReplace{{0, 7, 0, 123}, 11, 12, 300, 4'000'000}, buffer);
+  struct H {
+    OrderReplace got{};
+    constexpr void on(const OrderReplace &m) { got = m; }
+  } h;
+  return decode(std::span<const std::byte>(buffer.data(), n), h) ==
+             Decoded::handled &&
+         h.got.new_ref == 12 && h.got.price == 4'000'000 &&
+         h.got.header.locate == 7 && h.got.header.timestamp == 123;
+}
+
+static_assert(round_trips_at_compile_time());
+static_assert(message_length('A') == 36 && message_length('F') == 40 &&
+              message_length('Z') == 0);
+
 } // namespace
