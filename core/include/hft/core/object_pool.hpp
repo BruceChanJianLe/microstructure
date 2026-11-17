@@ -92,6 +92,19 @@ public:
     --size_;
   }
 
+  void clear() noexcept {
+    for (Index i = 0; i < capacity_; ++i) {
+      if constexpr (!std::is_trivially_destructible_v<T>) {
+        if (next()[i] == kLive) {
+          slot(i)->~T();
+        }
+      }
+      next()[i] = ((i + 1) < capacity_) ? (i + 1) : kNone;
+    }
+    free_head_ = 0;
+    size_ = 0;
+  }
+
   [[nodiscard]] Index index_of(const T *object) const noexcept {
     const auto offset = static_cast<std::size_t>(
         static_cast<const std::byte *>(static_cast<const void *>(object)) -

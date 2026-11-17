@@ -32,6 +32,8 @@ struct Order {
   std::uint32_t prev = 0;
   Side side = Side::buy;
   std::uint8_t flags = 0;
+  // stock locate; fits in the 2 padding bytes
+  std::uint16_t instrument = 0;
 };
 
 static_assert(sizeof(Order) == 32, "two orders per 64-byte cache line");
@@ -90,6 +92,11 @@ public:
     index_.erase(id);
     pool_.destroy(h);
     return true;
+  }
+
+  void clear() noexcept {
+    pool_.clear();
+    index_.clear();
   }
 
   [[nodiscard]] std::size_t size() const noexcept { return pool_.size(); }

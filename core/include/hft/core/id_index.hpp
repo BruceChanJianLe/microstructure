@@ -46,6 +46,15 @@ public:
   [[nodiscard]] std::size_t max_entries() const noexcept {
     return max_entries_;
   }
+
+  // Removes every id, in O(table size): for starting over, not for the hot path
+  void clear() noexcept {
+    for (std::size_t i = 0; i <= mask_; ++i) {
+      entries()[i] = Entry{};
+    }
+    size_ = 0;
+  }
+
   [[nodiscard]] std::size_t table_size() const noexcept { return mask_ + 1; }
 
   // Adds key -> value.
@@ -58,9 +67,11 @@ public:
     }
     std::size_t i = home(key);
     for (;; i = (i + 1) & mask_) {
-      Entry& e = entries()[i];
-      if (e.value == kNone) break;
-      if (e.key == key) return false;
+      Entry &e = entries()[i];
+      if (e.value == kNone)
+        break;
+      if (e.key == key)
+        return false;
     }
     entries()[i] = Entry{key, value, 0};
     ++size_;
@@ -69,31 +80,37 @@ public:
 
   // The value stored for `key`, of KNone
   [[nodiscard]] Value find(std::uint64_t key) const noexcept {
-    for (std::size_t i = home(key);; i =  (i + 1) & mask_) {
-      const Entry& e = entries()[i];
-      if (e.value == kNone) return kNone;
-      if (e.key == key) return e.value;
+    for (std::size_t i = home(key);; i = (i + 1) & mask_) {
+      const Entry &e = entries()[i];
+      if (e.value == kNone)
+        return kNone;
+      if (e.key == key)
+        return e.value;
     }
   }
 
   bool erase(std::uint64_t key) noexcept {
     std::size_t i = home(key);
     for (;; i = (i + 1) & mask_) {
-      const Entry& e = entries()[i];
-      if (e.value == kNone) return false;
-      if (e.key == key) break;
+      const Entry &e = entries()[i];
+      if (e.value == kNone)
+        return false;
+      if (e.key == key)
+        break;
     }
 
     // Close the gap at i: move back every later entry of the run that would
     // otherwise become unreachable from its home slot.
     for (std::size_t j = i;;) {
       j = (j + 1) & mask_;
-      const Entry& e = entries()[j];
-      if (e.value == kNone) break;
+      const Entry &e = entries()[j];
+      if (e.value == kNone)
+        break;
       const std::size_t h = home(e.key);
       // Entry j may stay if its home lies cyclically in (i, j]
       const bool stays = i <= j ? (i < h && h <= j) : (i < h || h <= j);
-      if (stays) continue;
+      if (stays)
+        continue;
       entries()[i] = e;
       i = j;
     }

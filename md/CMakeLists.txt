@@ -1,5 +1,5 @@
 add_library(hft_md
-  # src/book_builder.cpp
+  src/book_builder.cpp
   # src/feed_handler.cpp
   src/synthetic_market.cpp)
 add_library(hft::md ALIAS hft_md)
