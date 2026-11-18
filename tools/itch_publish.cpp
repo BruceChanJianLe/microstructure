@@ -1,7 +1,8 @@
 // itch_publish: a synthetic market, publoised as ITCH 5.0 over MoldUDP64 on
 // two feeds.
 //
-//   itch_publish --group-a 239.255.7.10:47010 --group-b 239.255.7.11:47011 \
+//   (oneline)
+//   itch_publish --group-a 239.255.7.10:47010 --group-b 239.255.7.11:47011
 //                --rate 100000 --count 1000000 --cpu 5 --fifo 10
 //
 // Open loop: message i is due at start + i / rate, whenever the receivers do.
