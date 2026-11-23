@@ -9,8 +9,8 @@ hft_target_defaults(hft_md)
 
 if(HFT_BUILD_TESTS)
   add_executable(hft_md_tests
-    # test/book_test.cpp
-    # test/feed_handler_test.cpp
+    test/book_test.cpp
+    test/feed_handler_test.cpp
     test/itch_test.cpp)
     # test/moldudp64_test.cpp
     # test/sequencer_test.cpp

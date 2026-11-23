@@ -37,7 +37,7 @@
 
 namespace hft::md {
 
-enum class Feed : std::uint8_t { a, b, retranmission };
+enum class Feed : std::uint8_t { a, b, retransmission };
 
 enum class SessionChange : std::uint8_t {
   start,
