@@ -22,7 +22,7 @@
 //
 // Like the FIX Session, it has no I/O and no clock: it is given
 // datagrams and the time, and reports through a Handler, so every rule is a
-// unit test. Nothing allocates after constrcution. Its behaviour is checked
+// unit test. Nothing allocates after construction. Its behaviour is checked
 // against an independent Python model of the same rules
 // (md/test/sequencer_model.py), case by case and on random streams.
 
@@ -252,7 +252,7 @@ private:
     }
   }
 
-  // Delievers what was buffered right behind `next`
+  // Delivers what was buffered right behind `next`
   void drain() {
     while (buffered(next_)) {
       Slot &x = slot(next_);

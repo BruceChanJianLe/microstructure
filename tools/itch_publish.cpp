@@ -99,8 +99,8 @@ int main(int argc, char *argv[]) {
   try {
     const tools::Args args(argc, argv);
     const auto group_a =
-        net::parse_group(args.text("group_a", "239.255.7.10:47010"));
-    const std::string b_text = args.text("group_b", "");
+        net::parse_group(args.text("group-a", "239.255.7.10:47010"));
+    const std::string b_text = args.text("group-b", "");
 
     const long long rate = args.number("rate", 100'000);
     const auto count =

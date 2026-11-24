@@ -24,3 +24,16 @@ hft_target_defaults(rx_bench)
 add_executable(itch_publish itch_publish.cpp)
 target_link_libraries(itch_publish PRIVATE hft::md hft::net)
 hft_target_defaults(itch_publish)
+
+add_executable(md_feed md_feed.cpp)
+target_link_libraries(md_feed PRIVATE hft::md hft::net)
+hft_target_defaults(md_feed)
+
+# The publisher and the feed handler end to end and under faults.
+find_package(Python3 COMPONENTS Interpreter QUIET)
+if(HFT_BUILD_TESTS AND Python3_Interpreter_FOUND)
+  add_test(NAME MdFeed.EndToEnd
+           COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/md_e2e_test.py
+                   --publish $<TARGET_FILE:itch_publish> --feed $<TARGET_FILE:md_feed>)
+  set_tests_properties(MdFeed.EndToEnd PROPERTIES RUN_SERIAL TRUE TIMEOUT 300)
+endif()
