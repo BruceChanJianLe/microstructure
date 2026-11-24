@@ -14,7 +14,7 @@
 //
 // A hole is first given gap_wait for the other feed to fill it; then the
 // missing run is requested from the re-request server, again every retry
-// max_retires times; then it is declared lost, skipped, and what was buffered
+// max_retries times; then it is declared lost, skipped, and what was buffered
 // behind it is delivered. A heartbeat whose next number is ahead of `next`
 // reveals a lost tail even when the feed is quiet. Sessions: the first one
 // seen is adopted; another only after End of Session or session_timeout of
