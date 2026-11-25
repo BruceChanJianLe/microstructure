@@ -1,4 +1,0 @@
-default via 192.168.36.1 dev wlp99s0 proto dhcp src 192.168.39.35 metric 600 
-127.0.0.0/8 dev lo proto kernel scope link src 127.0.0.1 metric 30 
-172.17.0.0/16 dev docker0 proto kernel scope link src 172.17.0.1 linkdown 
-192.168.36.0/22 dev wlp99s0 proto kernel scope link src 192.168.39.35 metric 600 

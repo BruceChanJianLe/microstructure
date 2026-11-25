@@ -1,4 +1,0 @@
-63:00.0 Network controller [0280]: MEDIATEK Corp. Device [14c3:7925]
-	Subsystem: Foxconn International, Inc. Device [105b:e10c]
-	Kernel driver in use: mt7925e
-	Kernel modules: mt7925e
