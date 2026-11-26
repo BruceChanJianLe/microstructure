@@ -86,8 +86,8 @@ private:
   std::size_t best(const Instrument &in, char side) const noexcept;
   // A price `offset` from the mid on `side`, kept off the other side's best.
   std::uint32_t price_for(const Instrument &in, char side,
-                         std::int64_t offset) const noexcept;
-  void remove_at(Instrument& in, std::size_t i) noexcept;
+                          std::int64_t offset) const noexcept;
+  void remove_at(Instrument &in, std::size_t i) noexcept;
 
   Config config_;
   Rng rng_;

@@ -4,7 +4,8 @@
 //   steady_ns()  std::chrono::steady_clock in nanoseconds. Portable and
 //                monotonic. On Linux it is clock_gettime(CLOCK_MONOTONIC)
 //                through the vDSO, so no syscall, but still tens of ns.
-//   cycles()     The CPU's free-running counter: RDTSC (Read Time-Stamp Counter)
+//   cycles()     The CPU's free-running counter: RDTSC (Read Time-Stamp
+//   Counter)
 //                on x86-64, the CNTVCT_EL0 virtual counter on AArch64.
 //                A single instruction. It counts ticks, not nanoseconds;
 //                convert with a CycleClock calibrated against steady_clock.
@@ -64,12 +65,12 @@ inline constexpr bool kHasCycleCounter = false;
 
 // Converts counter ticks to nanoseconds.
 class CycleClock {
- public:
+public:
   // Measures the counter rate against steady_clock by spinning for `window`.
   // Longer windows give a more precise rate. Throws std::runtime_error when
   // the platform has no counter or the measurement is unusable.
-  [[nodiscard]] static CycleClock calibrate(
-      std::chrono::nanoseconds window = std::chrono::milliseconds(50));
+  [[nodiscard]] static CycleClock
+  calibrate(std::chrono::nanoseconds window = std::chrono::milliseconds(50));
 
   // Builds a clock from a known rate in Hz (e.g. reported_cycle_hz()).
   // Throws std::invalid_argument when hz is not positive.
@@ -81,15 +82,18 @@ class CycleClock {
   // Length of one tick in nanoseconds. This is the counter's unit, not
   // necessarily the smallest step you can observe: some counters advance in
   // jumps of many ticks (measure that with tools/clock_probe).
-  [[nodiscard]] double ns_per_tick() const noexcept { return 1.0 / ticks_per_ns_; }
+  [[nodiscard]] double ns_per_tick() const noexcept {
+    return 1.0 / ticks_per_ns_;
+  }
 
   [[nodiscard]] double to_ns(std::uint64_t ticks) const noexcept {
     return static_cast<double>(ticks) / ticks_per_ns_;
   }
 
- private:
-  explicit CycleClock(double ticks_per_ns) noexcept : ticks_per_ns_(ticks_per_ns) {}
+private:
+  explicit CycleClock(double ticks_per_ns) noexcept
+      : ticks_per_ns_(ticks_per_ns) {}
   double ticks_per_ns_;
 };
 
-}  // namespace hft
+} // namespace hft

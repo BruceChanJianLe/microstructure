@@ -362,8 +362,7 @@ OsResult make_current_thread_realtime(int priority) {
             "SCHED_FIFO priority " + std::to_string(priority) +
                 " needs CAP_SYS_NICE or an RLIMIT_RTPRIO of at least that "
                 "(current limit: " +
-                std::to_string(rtprio_limit()) +
-                "); see the limits.d entry"};
+                std::to_string(rtprio_limit()) + "); see the limits.d entry"};
   }
   return {OsStatus::failed, err,
           std::string("pthread_setschedparam: ") + std::strerror(err)};

@@ -2,12 +2,12 @@
 
 #include <algorithm>
 #include <cmath>
-#include <numeric>
-#include <stdexcept>
 #include <cstddef>
 #include <cstdint>
-#include <vector>
+#include <numeric>
 #include <span>
+#include <stdexcept>
+#include <vector>
 
 namespace hft {
 std::int64_t percentile(std::span<const std::int64_t> sorted, double p) {
@@ -59,7 +59,8 @@ LatencySummary LatencyRecorder::summarize() const {
       sorted.begin(), sorted.end(), 0.0L, [](long double acc, std::int64_t v) {
         return acc + static_cast<long double>(v);
       });
-  out.mean = static_cast<double>(total / static_cast<long double>(sorted.size()));
+  out.mean =
+      static_cast<double>(total / static_cast<long double>(sorted.size()));
 
   return out;
 }

@@ -231,7 +231,7 @@ std::uint16_t BookBuilder::locate_of(std::string_view symbol) const noexcept {
 }
 
 void BookBuilder::clear() noexcept {
-  for (auto& f : books_) {
+  for (auto &f : books_) {
     f->book.clear();
     f->last = Bbo{};
   }

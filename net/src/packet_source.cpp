@@ -33,7 +33,8 @@ std::uint32_t parse_ipv4(std::string_view text) {
 }
 
 std::string ipv4_to_string(std::uint32_t addr) {
-  return std::to_string(addr >> 24) + '.' + std::to_string((addr >> 16) & 0xff) + '.' +
+  return std::to_string(addr >> 24) + '.' +
+         std::to_string((addr >> 16) & 0xff) + '.' +
          std::to_string((addr >> 8) & 0xff) + '.' + std::to_string(addr & 0xff);
 }
 
@@ -46,7 +47,8 @@ MulticastGroup parse_group(std::string_view text) {
   }
   const std::size_t colon = text.rfind(':');
   if (colon == std::string_view::npos) {
-    throw std::invalid_argument("expected group:port, got '" + std::string(text) + "'");
+    throw std::invalid_argument("expected group:port, got '" +
+                                std::string(text) + "'");
   }
   out.group = parse_ipv4(text.substr(0, colon));
   if ((out.group >> 28) != 0xe) {
@@ -55,8 +57,10 @@ MulticastGroup parse_group(std::string_view text) {
   }
   const std::string_view port = text.substr(colon + 1);
   unsigned value = 0;
-  const auto [next, ec] = std::from_chars(port.data(), port.data() + port.size(), value);
-  if (ec != std::errc{} || next != port.data() + port.size() || value == 0 || value > 65535) {
+  const auto [next, ec] =
+      std::from_chars(port.data(), port.data() + port.size(), value);
+  if (ec != std::errc{} || next != port.data() + port.size() || value == 0 ||
+      value > 65535) {
     throw std::invalid_argument("bad UDP port '" + std::string(port) + "'");
   }
   out.port = static_cast<std::uint16_t>(value);

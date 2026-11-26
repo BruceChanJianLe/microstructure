@@ -123,8 +123,14 @@ public:
     return h;
   }
 
-  [[nodiscard]] const core::PriceLevels<core::Side::buy, Depth>& bids() const noexcept { return bids_; }
-  [[nodiscard]] const core::PriceLevels<core::Side::sell, Depth>& asks() const noexcept { return asks_; }
+  [[nodiscard]] const core::PriceLevels<core::Side::buy, Depth> &
+  bids() const noexcept {
+    return bids_;
+  }
+  [[nodiscard]] const core::PriceLevels<core::Side::sell, Depth> &
+  asks() const noexcept {
+    return asks_;
+  }
 
   void clear() noexcept {
     bids_.clear();

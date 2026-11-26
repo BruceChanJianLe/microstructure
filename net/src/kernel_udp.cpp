@@ -20,12 +20,13 @@ namespace hft::net {
 
 namespace {
 
-[[noreturn]] void throw_errno(const char* what) {
+[[noreturn]] void throw_errno(const char *what) {
   throw std::system_error(errno, std::generic_category(), what);
 }
 
-void set_option(int fd, int level, int name, int value, const char* what) {
-  if (setsockopt(fd, level, name, &value, sizeof(value)) != 0) throw_errno(what);
+void set_option(int fd, int level, int name, int value, const char *what) {
+  if (setsockopt(fd, level, name, &value, sizeof(value)) != 0)
+    throw_errno(what);
 }
 
 sockaddr_in to_sockaddr(std::uint32_t addr, std::uint16_t port) {
@@ -38,7 +39,8 @@ sockaddr_in to_sockaddr(std::uint32_t addr, std::uint16_t port) {
 
 int open_udp_socket() {
   const int fd = socket(AF_INET, SOCK_DGRAM, 0);
-  if (fd < 0) throw_errno("socket");
+  if (fd < 0)
+    throw_errno("socket");
   const int flags = fcntl(fd, F_GETFL, 0);
   if (flags < 0 || fcntl(fd, F_SETFL, flags | O_NONBLOCK) != 0) {
     const int err = errno;
@@ -52,16 +54,18 @@ int open_udp_socket() {
 constexpr std::size_t kControlBytes = 64;
 
 #if defined(__linux__)
-constexpr int kStampOption = SO_TIMESTAMPNS;  // struct timespec, ns
+constexpr int kStampOption = SO_TIMESTAMPNS; // struct timespec, ns
 constexpr int kStampMessage = SCM_TIMESTAMPNS;
 #else
-constexpr int kStampOption = SO_TIMESTAMP;    // struct timeval, µs
+constexpr int kStampOption = SO_TIMESTAMP; // struct timeval, µs
 constexpr int kStampMessage = SCM_TIMESTAMP;
 #endif
 
-std::int64_t stamp_from(msghdr& msg) {
-  for (cmsghdr* c = CMSG_FIRSTHDR(&msg); c != nullptr; c = CMSG_NXTHDR(&msg, c)) {
-    if (c->cmsg_level != SOL_SOCKET || c->cmsg_type != kStampMessage) continue;
+std::int64_t stamp_from(msghdr &msg) {
+  for (cmsghdr *c = CMSG_FIRSTHDR(&msg); c != nullptr;
+       c = CMSG_NXTHDR(&msg, c)) {
+    if (c->cmsg_level != SOL_SOCKET || c->cmsg_type != kStampMessage)
+      continue;
 #if defined(__linux__)
     timespec ts;
     std::memcpy(&ts, CMSG_DATA(c), sizeof(ts));
@@ -76,12 +80,12 @@ std::int64_t stamp_from(msghdr& msg) {
   return 0;
 }
 
-}  // namespace
+} // namespace
 
 struct KernelUdpSource::Slots {
   std::vector<iovec> iov;
   std::vector<sockaddr_in> from;
-  std::vector<std::byte> control;  // batch * kControlBytes
+  std::vector<std::byte> control; // batch * kControlBytes
 #if defined(__linux__)
   std::vector<mmsghdr> msgs;
 #endif
@@ -90,14 +94,16 @@ struct KernelUdpSource::Slots {
 KernelUdpSource::KernelUdpSource(MulticastGroup group, KernelUdpOptions options)
     : options_(options) {
   if (options_.batch == 0 || options_.max_datagram == 0) {
-    throw std::invalid_argument("KernelUdpSource needs a positive batch and max_datagram");
+    throw std::invalid_argument(
+        "KernelUdpSource needs a positive batch and max_datagram");
   }
   fd_ = open_udp_socket();
   try {
     set_option(fd_, SOL_SOCKET, SO_REUSEADDR, 1, "setsockopt(SO_REUSEADDR)");
     set_option(fd_, SOL_SOCKET, SO_REUSEPORT, 1, "setsockopt(SO_REUSEPORT)");
     if (options_.receive_buffer > 0) {
-      set_option(fd_, SOL_SOCKET, SO_RCVBUF, options_.receive_buffer, "setsockopt(SO_RCVBUF)");
+      set_option(fd_, SOL_SOCKET, SO_RCVBUF, options_.receive_buffer,
+                 "setsockopt(SO_RCVBUF)");
     }
     if (options_.kernel_timestamps) {
       set_option(fd_, SOL_SOCKET, kStampOption, 1, "setsockopt(timestamps)");
@@ -105,13 +111,15 @@ KernelUdpSource::KernelUdpSource(MulticastGroup group, KernelUdpOptions options)
     // Bind to the group address, not INADDR_ANY: the socket then only sees
     // this group, even when other groups use the same port.
     const sockaddr_in local = to_sockaddr(group.group, group.port);
-    if (bind(fd_, reinterpret_cast<const sockaddr*>(&local), sizeof(local)) != 0) {
+    if (bind(fd_, reinterpret_cast<const sockaddr *>(&local), sizeof(local)) !=
+        0) {
       throw_errno("bind");
     }
     ip_mreq join{};
     join.imr_multiaddr.s_addr = htonl(group.group);
     join.imr_interface.s_addr = htonl(group.interface);
-    if (setsockopt(fd_, IPPROTO_IP, IP_ADD_MEMBERSHIP, &join, sizeof(join)) != 0) {
+    if (setsockopt(fd_, IPPROTO_IP, IP_ADD_MEMBERSHIP, &join, sizeof(join)) !=
+        0) {
       throw_errno("setsockopt(IP_ADD_MEMBERSHIP)");
     }
   } catch (...) {
@@ -125,7 +133,8 @@ KernelUdpSource::KernelUdpSource(MulticastGroup group, KernelUdpOptions options)
   slots_->from.resize(options_.batch);
   slots_->control.resize(options_.batch * kControlBytes);
   for (std::size_t i = 0; i < options_.batch; ++i) {
-    slots_->iov[i] = {slab_.data() + i * options_.max_datagram, options_.max_datagram};
+    slots_->iov[i] = {slab_.data() + i * options_.max_datagram,
+                      options_.max_datagram};
   }
 #if defined(__linux__)
   slots_->msgs.resize(options_.batch);
@@ -133,15 +142,17 @@ KernelUdpSource::KernelUdpSource(MulticastGroup group, KernelUdpOptions options)
 }
 
 KernelUdpSource::~KernelUdpSource() {
-  if (fd_ >= 0) close(fd_);
+  if (fd_ >= 0)
+    close(fd_);
 }
 
 std::size_t KernelUdpSource::poll(std::span<Datagram> out) {
   const std::size_t want = std::min(out.size(), options_.batch);
-  if (want == 0) return 0;
-  Slots& s = *slots_;
+  if (want == 0)
+    return 0;
+  Slots &s = *slots_;
 
-  auto prepare = [&](msghdr& msg, std::size_t i) {
+  auto prepare = [&](msghdr &msg, std::size_t i) {
     msg = {};
     msg.msg_name = &s.from[i];
     msg.msg_namelen = sizeof(sockaddr_in);
@@ -153,10 +164,13 @@ std::size_t KernelUdpSource::poll(std::span<Datagram> out) {
 
 #if defined(__linux__)
   // One system call for the whole batch.
-  for (std::size_t i = 0; i < want; ++i) prepare(s.msgs[i].msg_hdr, i);
-  const int n = recvmmsg(fd_, s.msgs.data(), static_cast<unsigned>(want), MSG_DONTWAIT, nullptr);
+  for (std::size_t i = 0; i < want; ++i)
+    prepare(s.msgs[i].msg_hdr, i);
+  const int n = recvmmsg(fd_, s.msgs.data(), static_cast<unsigned>(want),
+                         MSG_DONTWAIT, nullptr);
   if (n < 0) {
-    if (errno == EAGAIN || errno == EWOULDBLOCK || errno == EINTR) return 0;
+    if (errno == EAGAIN || errno == EWOULDBLOCK || errno == EINTR)
+      return 0;
     throw_errno("recvmmsg");
   }
   const auto got = static_cast<std::size_t>(n);
@@ -166,17 +180,20 @@ std::size_t KernelUdpSource::poll(std::span<Datagram> out) {
   std::size_t written = 0;
   for (std::size_t i = 0;; ++i) {
 #if defined(__linux__)
-    if (i >= got) break;
-    msghdr& msg = s.msgs[i].msg_hdr;
+    if (i >= got)
+      break;
+    msghdr &msg = s.msgs[i].msg_hdr;
     const std::size_t length = s.msgs[i].msg_len;
 #else
     // macOS has no recvmmsg: one recvmsg per datagram.
-    if (i >= want) break;
+    if (i >= want)
+      break;
     msghdr msg;
     prepare(msg, i);
     const ssize_t r = recvmsg(fd_, &msg, MSG_DONTWAIT);
     if (r < 0) {
-      if (errno == EAGAIN || errno == EWOULDBLOCK || errno == EINTR) break;
+      if (errno == EAGAIN || errno == EWOULDBLOCK || errno == EINTR)
+        break;
       throw_errno("recvmsg");
     }
     const auto length = static_cast<std::size_t>(r);
@@ -185,13 +202,14 @@ std::size_t KernelUdpSource::poll(std::span<Datagram> out) {
       ++stats_.truncated;
       continue;
     }
-    Datagram& d = out[written++];
+    Datagram &d = out[written++];
     d.payload = {slab_.data() + i * options_.max_datagram, length};
     d.src_addr = ntohl(s.from[i].sin_addr.s_addr);
     d.src_port = ntohs(s.from[i].sin_port);
     d.rx_ticks = ticks;
     d.stamp_ns = options_.kernel_timestamps ? stamp_from(msg) : 0;
-    d.stamp_kind = d.stamp_ns != 0 ? StampKind::kernel_realtime : StampKind::none;
+    d.stamp_kind =
+        d.stamp_ns != 0 ? StampKind::kernel_realtime : StampKind::none;
   }
   stats_.received += written;
   return written;
@@ -205,18 +223,21 @@ MulticastSender::MulticastSender(MulticastGroup group, SenderOptions options) {
       throw_errno("setsockopt(IP_MULTICAST_TTL)");
     }
     const auto loop = static_cast<unsigned char>(options.loopback ? 1 : 0);
-    if (setsockopt(fd_, IPPROTO_IP, IP_MULTICAST_LOOP, &loop, sizeof(loop)) != 0) {
+    if (setsockopt(fd_, IPPROTO_IP, IP_MULTICAST_LOOP, &loop, sizeof(loop)) !=
+        0) {
       throw_errno("setsockopt(IP_MULTICAST_LOOP)");
     }
     if (options.interface != 0) {
       in_addr itf{};
       itf.s_addr = htonl(options.interface);
-      if (setsockopt(fd_, IPPROTO_IP, IP_MULTICAST_IF, &itf, sizeof(itf)) != 0) {
+      if (setsockopt(fd_, IPPROTO_IP, IP_MULTICAST_IF, &itf, sizeof(itf)) !=
+          0) {
         throw_errno("setsockopt(IP_MULTICAST_IF)");
       }
     }
     const sockaddr_in to = to_sockaddr(group.group, group.port);
-    if (connect(fd_, reinterpret_cast<const sockaddr*>(&to), sizeof(to)) != 0) {
+    if (connect(fd_, reinterpret_cast<const sockaddr *>(&to), sizeof(to)) !=
+        0) {
       throw_errno("connect");
     }
   } catch (...) {
@@ -226,14 +247,18 @@ MulticastSender::MulticastSender(MulticastGroup group, SenderOptions options) {
 }
 
 MulticastSender::~MulticastSender() {
-  if (fd_ >= 0) close(fd_);
+  if (fd_ >= 0)
+    close(fd_);
 }
 
 bool MulticastSender::send(std::span<const std::byte> payload) {
   const ssize_t r = ::send(fd_, payload.data(), payload.size(), 0);
-  if (r >= 0) return static_cast<std::size_t>(r) == payload.size();
-  if (errno == EAGAIN || errno == EWOULDBLOCK || errno == ENOBUFS || errno == EINTR) return false;
+  if (r >= 0)
+    return static_cast<std::size_t>(r) == payload.size();
+  if (errno == EAGAIN || errno == EWOULDBLOCK || errno == ENOBUFS ||
+      errno == EINTR)
+    return false;
   throw_errno("send");
 }
 
-}  // namespace hft::net
+} // namespace hft::net

@@ -194,7 +194,8 @@ void BM_ParseTlv(benchmark::State &state) {
     }
     benchmark::DoNotOptimize(sum);
   }
-  state.SetBytesProcessed(state.iterations() * static_cast<std::int64_t>(buffer.size()));
+  state.SetBytesProcessed(state.iterations() *
+                          static_cast<std::int64_t>(buffer.size()));
   state.counters["message"] = static_cast<double>(message);
 }
 

@@ -45,20 +45,24 @@ TEST(HugePageBuffer, UsesTheReservedPoolWhenThereIsOne) {
 
 TEST(HugePageBuffer, CanInsistOnTheReservedPool) {
   if (pool_has(1)) {
-    const auto buffer = hft::HugePageBuffer::allocate(2 * kMiB, /*require_hugetlb=*/true);
+    const auto buffer =
+        hft::HugePageBuffer::allocate(2 * kMiB, /*require_hugetlb=*/true);
     EXPECT_EQ(buffer.backing(), hft::PageBacking::hugetlb);
   } else {
-    EXPECT_THROW((void)hft::HugePageBuffer::allocate(2 * kMiB, /*require_hugetlb=*/true),
-                 std::runtime_error);
+    EXPECT_THROW(
+        (void)hft::HugePageBuffer::allocate(2 * kMiB, /*require_hugetlb=*/true),
+        std::runtime_error);
   }
 }
 
 TEST(HugePageBuffer, MovesOwnership) {
   auto a = hft::HugePageBuffer::allocate(1);
-  const auto* data = a.bytes().data();
+  const auto *data = a.bytes().data();
   auto b = std::move(a);
   EXPECT_EQ(b.bytes().data(), data);
-  EXPECT_EQ(a.size(), 0u);  // NOLINT(bugprone-use-after-move): checking the moved-from state
+  EXPECT_EQ(
+      a.size(),
+      0u); // NOLINT(bugprone-use-after-move): checking the moved-from state
   a = std::move(b);
   EXPECT_EQ(a.bytes().data(), data);
 }
@@ -67,4 +71,4 @@ TEST(HugePageBuffer, RejectsZeroBytes) {
   EXPECT_THROW((void)hft::HugePageBuffer::allocate(0), std::invalid_argument);
 }
 
-}  // namespace
+} // namespace

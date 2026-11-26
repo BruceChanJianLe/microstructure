@@ -20,7 +20,7 @@
 
 namespace {
 
-constexpr std::uint32_t kGroup = 0xEFFF0909;  // 239.255.9.9
+constexpr std::uint32_t kGroup = 0xEFFF0909; // 239.255.9.9
 constexpr std::uint16_t kPort = 47909;
 
 std::vector<std::byte> sample_frame() {
@@ -36,7 +36,7 @@ std::vector<std::byte> sample_frame() {
   return frame;
 }
 
-void BM_ParseUdpFrame(benchmark::State& state) {
+void BM_ParseUdpFrame(benchmark::State &state) {
   const auto frame = sample_frame();
   for (auto _ : state) {
     auto parsed = hft::net::parse_udp_frame(frame);
@@ -45,7 +45,7 @@ void BM_ParseUdpFrame(benchmark::State& state) {
 }
 BENCHMARK(BM_ParseUdpFrame);
 
-void BM_KernelSendAndPoll(benchmark::State& state) {
+void BM_KernelSendAndPoll(benchmark::State &state) {
   const hft::net::MulticastGroup group{kGroup, kPort, 0};
   hft::net::KernelUdpSource source(group);
   hft::net::MulticastSender sender(group);
@@ -63,12 +63,14 @@ BENCHMARK(BM_KernelSendAndPoll);
 #if defined(HFT_HAVE_DPDK)
 // The cost of receiving, not sending: the ring is refilled with timing
 // paused, then one burst of 32 frames is polled, parsed and filtered.
-hft::net::DpdkSource* g_dpdk = nullptr;  // opened once in main(): ports are per process
+hft::net::DpdkSource *g_dpdk =
+    nullptr; // opened once in main(): ports are per process
 
-void BM_DpdkPollBurst(benchmark::State& state) {
-  hft::net::DpdkSource& source = *g_dpdk;
+void BM_DpdkPollBurst(benchmark::State &state) {
+  hft::net::DpdkSource &source = *g_dpdk;
   const auto frame = sample_frame();
-  const std::vector<std::span<const std::byte>> frames(32, std::span<const std::byte>(frame));
+  const std::vector<std::span<const std::byte>> frames(
+      32, std::span<const std::byte>(frame));
   std::array<hft::net::Datagram, 32> batch;
   for (auto _ : state) {
     state.PauseTiming();
@@ -81,14 +83,15 @@ void BM_DpdkPollBurst(benchmark::State& state) {
 BENCHMARK(BM_DpdkPollBurst);
 #endif
 
-}  // namespace
+} // namespace
 
-int main(int argc, char** argv) {
+int main(int argc, char **argv) {
   benchmark::Initialize(&argc, argv);
 #if defined(HFT_HAVE_DPDK)
   std::optional<hft::net::Eal> eal;
-  eal.emplace(std::vector<std::string>{"-l", "0", "--in-memory", "--no-pci", "--no-telemetry",
-                                       "--iova-mode=va", "--log-level=warning", "--vdev=net_ring0"});
+  eal.emplace(std::vector<std::string>{
+      "-l", "0", "--in-memory", "--no-pci", "--no-telemetry", "--iova-mode=va",
+      "--log-level=warning", "--vdev=net_ring0"});
   hft::net::DpdkOptions options;
   options.group = {kGroup, kPort, 0};
   hft::net::DpdkSource dpdk(options);

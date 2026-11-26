@@ -141,7 +141,7 @@ HugePageBuffer::HugePageBuffer(HugePageBuffer &&other) noexcept
       locked_(std::exchange(other.locked_, false)),
       note_(std::move(other.note_)) {}
 
-HugePageBuffer& HugePageBuffer::operator=(HugePageBuffer&& other) noexcept {
+HugePageBuffer &HugePageBuffer::operator=(HugePageBuffer &&other) noexcept {
   if (this != &other) {
     release();
     data_ = std::exchange(other.data_, nullptr);

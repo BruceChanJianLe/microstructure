@@ -89,13 +89,15 @@ public:
     static_assert(std::is_trivially_destructible_v<T>,
                   "BumpArena never runs destructors (make_array): store "
                   "trivially destructible types");
-    if (count > capacity_ / sizeof(T)) return {};
+    if (count > capacity_ / sizeof(T))
+      return {};
 
-    void* p = allocate(count * sizeof(T), alignof(T));
-    if (p == nullptr) return {};
-    T* first = static_cast<T*>(p);
+    void *p = allocate(count * sizeof(T), alignof(T));
+    if (p == nullptr)
+      return {};
+    T *first = static_cast<T *>(p);
     for (std::size_t i = 0; i < count; ++i) {
-      ::new (static_cast<void*>(first + i)) T();
+      ::new (static_cast<void *>(first + i)) T();
     }
     return {first, count};
   }

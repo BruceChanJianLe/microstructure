@@ -50,8 +50,12 @@ public:
 
   [[nodiscard]] std::size_t count() const noexcept { return samples_.size(); }
   [[nodiscard]] std::size_t dropped() const noexcept { return dropped_; }
-  [[nodiscard]] std::size_t capacity() const noexcept { return samples_.capacity(); }
-  [[nodiscard]] std::span<const std::int64_t> samples() const noexcept { return samples_; }
+  [[nodiscard]] std::size_t capacity() const noexcept {
+    return samples_.capacity();
+  }
+  [[nodiscard]] std::span<const std::int64_t> samples() const noexcept {
+    return samples_;
+  }
 
   void clear() noexcept {
     samples_.clear();

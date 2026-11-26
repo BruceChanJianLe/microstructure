@@ -10,7 +10,7 @@ namespace {
 
 using hft::net::FrameError;
 
-std::vector<std::byte> bytes(const char* text) {
+std::vector<std::byte> bytes(const char *text) {
   std::vector<std::byte> out(std::strlen(text));
   std::memcpy(out.data(), text, out.size());
   return out;
@@ -18,16 +18,16 @@ std::vector<std::byte> bytes(const char* text) {
 
 hft::net::FrameSpec spec() {
   hft::net::FrameSpec s;
-  hft::net::multicast_mac(0xEFFF0001, s.dst_mac);  // 239.255.0.1
+  hft::net::multicast_mac(0xEFFF0001, s.dst_mac); // 239.255.0.1
   s.src_mac[0] = 0x02;
-  s.src_addr = 0x0A0A0A9B;  // 10.10.10.155
+  s.src_addr = 0x0A0A0A9B; // 10.10.10.155
   s.dst_addr = 0xEFFF0001;
   s.src_port = 40000;
   s.dst_port = 5001;
   return s;
 }
 
-std::vector<std::byte> frame_with(const char* payload) {
+std::vector<std::byte> frame_with(const char *payload) {
   const auto data = bytes(payload);
   std::vector<std::byte> frame(hft::net::udp_frame_size(data.size()));
   EXPECT_EQ(hft::net::build_udp_frame(frame, spec(), data), frame.size());
@@ -52,14 +52,16 @@ TEST(UdpFrame, WritesAValidIpv4HeaderChecksum) {
   // Summing the header including its checksum must give 0xffff.
   std::uint32_t sum = 0;
   for (std::size_t i = 14; i < 34; i += 2) {
-    sum += (std::to_integer<std::uint32_t>(frame[i]) << 8) | std::to_integer<std::uint32_t>(frame[i + 1]);
+    sum += (std::to_integer<std::uint32_t>(frame[i]) << 8) |
+           std::to_integer<std::uint32_t>(frame[i + 1]);
   }
-  while (sum >> 16) sum = (sum & 0xffff) + (sum >> 16);
+  while (sum >> 16)
+    sum = (sum & 0xffff) + (sum >> 16);
   EXPECT_EQ(sum, 0xffffu);
 }
 
 TEST(UdpFrame, IgnoresEthernetPadding) {
-  auto frame = frame_with("ab");  // 44 bytes, below the 60-byte Ethernet minimum
+  auto frame = frame_with("ab"); // 44 bytes, below the 60-byte Ethernet minimum
   frame.resize(60, std::byte{0xEE});
   const auto parsed = hft::net::parse_udp_frame(frame);
   ASSERT_TRUE(parsed.ok());
@@ -69,7 +71,8 @@ TEST(UdpFrame, IgnoresEthernetPadding) {
 TEST(UdpFrame, ReadsAVlanTag) {
   const auto plain = frame_with("v");
   std::vector<std::byte> tagged(plain.begin(), plain.begin() + 12);
-  for (auto b : {0x81, 0x00, 0x00, 0x2A}) tagged.push_back(static_cast<std::byte>(b));  // VLAN 42
+  for (auto b : {0x81, 0x00, 0x00, 0x2A})
+    tagged.push_back(static_cast<std::byte>(b)); // VLAN 42
   tagged.insert(tagged.end(), plain.begin() + 12, plain.end());
   const auto parsed = hft::net::parse_udp_frame(tagged);
   ASSERT_TRUE(parsed.ok());
@@ -90,16 +93,18 @@ TEST(UdpFrame, RejectsWhatIsNotAUdpDatagram) {
   EXPECT_EQ(hft::net::parse_udp_frame(tcp).error, FrameError::not_udp);
 
   auto fragment = good;
-  fragment.at(14 + 6) = std::byte{0x20};  // more-fragments flag
+  fragment.at(14 + 6) = std::byte{0x20}; // more-fragments flag
   EXPECT_EQ(hft::net::parse_udp_frame(fragment).error, FrameError::fragmented);
 
   auto ipv6ish = good;
-  ipv6ish.at(14) = std::byte{0x65};  // version 6 in an IPv4 EtherType
-  EXPECT_EQ(hft::net::parse_udp_frame(ipv6ish).error, FrameError::bad_ip_header);
+  ipv6ish.at(14) = std::byte{0x65}; // version 6 in an IPv4 EtherType
+  EXPECT_EQ(hft::net::parse_udp_frame(ipv6ish).error,
+            FrameError::bad_ip_header);
 
   auto long_udp = good;
-  long_udp.at(14 + 20 + 5) = std::byte{0xff};  // UDP length beyond the IP packet
-  EXPECT_EQ(hft::net::parse_udp_frame(long_udp).error, FrameError::bad_udp_length);
+  long_udp.at(14 + 20 + 5) = std::byte{0xff}; // UDP length beyond the IP packet
+  EXPECT_EQ(hft::net::parse_udp_frame(long_udp).error,
+            FrameError::bad_udp_length);
 }
 
 TEST(UdpFrame, NeverReadsPastTheEnd) {
@@ -118,13 +123,13 @@ TEST(UdpFrame, BuildRefusesAShortBuffer) {
 
 TEST(UdpFrame, MapsMulticastGroupsToMacs) {
   std::uint8_t mac[6];
-  hft::net::multicast_mac(0xEFFF0001, mac);  // 239.255.0.1
+  hft::net::multicast_mac(0xEFFF0001, mac); // 239.255.0.1
   EXPECT_EQ(mac[0], 0x01);
   EXPECT_EQ(mac[1], 0x00);
   EXPECT_EQ(mac[2], 0x5e);
-  EXPECT_EQ(mac[3], 0x7f);  // only the low 23 bits survive
+  EXPECT_EQ(mac[3], 0x7f); // only the low 23 bits survive
   EXPECT_EQ(mac[4], 0x00);
   EXPECT_EQ(mac[5], 0x01);
 }
 
-}  // namespace
+} // namespace

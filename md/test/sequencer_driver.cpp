@@ -5,7 +5,7 @@
 
 #include "sequencer_canon.hpp"
 
-int main () {
+int main() {
   std::string line, name;
   std::size_t window = 8;
   std::vector<hft::md::test::Event> events;
@@ -27,7 +27,7 @@ int main () {
       in >> e.t_us;
       events.push_back(e);
     } else if (kind == "end") {
-      for (const auto& l : hft::md::test::run_case(name, window, events)) {
+      for (const auto &l : hft::md::test::run_case(name, window, events)) {
         std::cout << l << '\n';
       }
     }
