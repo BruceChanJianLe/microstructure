@@ -177,7 +177,7 @@ TEST(FeedHandler, AskTheReRequestServerForWhatBothFeedsMissed) {
   EXPECT_EQ(asked[0].first, 81u); // packet 10 held messages 81-88
   EXPECT_EQ(asked[0].second, 8u);
   // the server's answer
-  handler.on_datagram(now += 1'000, Feed::retransmission, stream[10]);
+  handler.on_datagram(now + 1'000, Feed::retransmission, stream[10]);
   EXPECT_EQ(handler.sequencer().delivered, 800u);
   EXPECT_FALSE(handler.stale());
 }
@@ -197,7 +197,7 @@ TEST(FeedHandler, ANewSessionStartsTheBooksAfresh) {
   mold::PacketBuilder b;
   b.begin(itch::alpha<10>("TEST000002"), 1);
   b.add_message(itch::SystemEvent{{0, 0, 0, 5}, 'O'});
-  handler.on_datagram(now += 1'000, Feed::a, b.finish());
+  handler.on_datagram(now + 1'000, Feed::a, b.finish());
   EXPECT_EQ(handler.books().live_orders(), 0u);
   EXPECT_FALSE(handler.stale());
 }

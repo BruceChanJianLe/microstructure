@@ -60,9 +60,10 @@ TEST(HugePageBuffer, MovesOwnership) {
   const auto *data = a.bytes().data();
   auto b = std::move(a);
   EXPECT_EQ(b.bytes().data(), data);
-  EXPECT_EQ(
-      a.size(),
-      0u); // NOLINT(bugprone-use-after-move): checking the moved-from state
+  // NOLINTBEGIN(bugprone-use-after-move,clang-analyzer-cplusplus.Move):
+  // checking the moved-from state
+  EXPECT_EQ(a.size(), 0u);
+  // NOLINTEND(bugprone-use-after-move,clang-analyzer-cplusplus.Move)
   a = std::move(b);
   EXPECT_EQ(a.bytes().data(), data);
 }
