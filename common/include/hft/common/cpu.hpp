@@ -1,13 +1,6 @@
-#pragma once
-
 // Putting hot threads where they belong: CPU pinning and real-time scheduling.
-//
-// Linux only. On other systems the calls report OsStatus::unsupported, so the
-// rest of the stack still builds and its tests still run there.
-//
-// Nothing here aborts when the OS says no. Without privileges, SCHED_FIFO is
-// refused (EPERM) and the thread keeps running with normal scheduling; the
-// caller gets that answer in an OsResult and decides what to do with it.
+
+#pragma once
 
 #include <cstdint>
 #include <functional>

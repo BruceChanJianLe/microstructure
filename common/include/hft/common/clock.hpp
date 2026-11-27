@@ -1,17 +1,6 @@
-#pragma once
 // Time sources for latency measurement.
-//
-//   steady_ns()  std::chrono::steady_clock in nanoseconds. Portable and
-//                monotonic. On Linux it is clock_gettime(CLOCK_MONOTONIC)
-//                through the vDSO, so no syscall, but still tens of ns.
-//   cycles()     The CPU's free-running counter: RDTSC (Read Time-Stamp
-//   Counter)
-//                on x86-64, the CNTVCT_EL0 virtual counter on AArch64.
-//                A single instruction. It counts ticks, not nanoseconds;
-//                convert with a CycleClock calibrated against steady_clock.
-//
-// Use cycles() + CycleClock on the hot path (store raw ticks, convert later)
-// and steady_ns() wherever portability matters more than the last few ns.
+
+#pragma once
 
 #include <chrono>
 #include <cstdint>
