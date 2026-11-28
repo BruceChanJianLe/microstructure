@@ -116,6 +116,7 @@ std::vector<Case> golden() {
         P(2'000'000, 'A', "S2", 1, 1), P(2'000'010, 'B', "S1", 2, 1),
         P(2'000'020, 'A', "S2", 2, 1)},
        {"G11 delivered S1:1,2 S2:1,2", "G11 requests -", "G11 lost -",
+        // NOLINTNEXTLINE(bugprone-suspicious-missing-comma)
         "G11 sessions 0:start:S1 1000000:end_of_session:S1 "
         "2000000:after_end_of_session:S2",
         "G11 counters end_of_session=1 stale_session=1", "G11 won A=4"}},
@@ -150,6 +151,7 @@ std::vector<Case> golden() {
         P(20, 'A', "S1", 4, 0xFFFF), T(110), P(200, 'A', "S2", 1, 1)},
        {"G15 delivered S1:1,3 S2:1", "G15 requests 110:S1:2+1",
         "G15 lost 200:S1:2+1",
+        // NOLINTNEXTLINE(bugprone-suspicious-missing-comma)
         "G15 sessions 0:start:S1 20:end_of_session:S1 "
         "200:after_end_of_session:S2",
         "G15 counters end_of_session=1", "G15 won A=3"}},

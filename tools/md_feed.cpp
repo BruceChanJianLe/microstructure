@@ -328,13 +328,14 @@ int main(int argc, char **argv) {
                 static_cast<unsigned long long>(sq.requests),
                 static_cast<unsigned long long>(sq.lost),
                 static_cast<unsigned long long>(sq.malformed));
+    const std::uint64_t book_errors = bk.unknown_order + bk.over_execution +
+                                      bk.duplicate_order + bk.book_mismatch +
+                                      bk.wrong_instrument + bk.malformed;
     std::printf("md_feed: books: %llu best bid/offer changes, %llu errors; "
                 "consumer read %llu records (%llu stale, %llu "
                 "resync); ring full %llu times\n",
                 static_cast<unsigned long long>(bk.bbo_changes),
-                static_cast<unsigned long long>(
-                    bk.unknown_order + bk.over_execution + bk.duplicate_order +
-                    bk.book_mismatch + bk.wrong_instrument + bk.malformed),
+                static_cast<unsigned long long>(book_errors),
                 static_cast<unsigned long long>(records),
                 static_cast<unsigned long long>(stale_records),
                 static_cast<unsigned long long>(resync_records),

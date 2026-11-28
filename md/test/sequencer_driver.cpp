@@ -5,7 +5,7 @@
 
 #include "sequencer_canon.hpp"
 
-int main() {
+int main() try {
   std::string line, name;
   std::size_t window = 8;
   std::vector<hft::md::test::Event> events;
@@ -32,6 +32,8 @@ int main() {
       }
     }
   }
-
   return 0;
+} catch (const std::exception &e) {
+  std::cerr << "sequencer_driver: " << e.what() << '\n';
+  return -1;
 }

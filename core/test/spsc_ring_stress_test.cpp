@@ -54,6 +54,7 @@ TwoCores two_cores() {
   if (cpus.size() < 3) {
     cpus = hft::allowed_cpus();
   }
+
   TwoCores placement;
   if (cpus.size() >= 3) {
     placement.producer.cpu = cpus[1];
@@ -65,7 +66,7 @@ TwoCores two_cores() {
 void record_placement(const hft::PlacedThread &producer,
                       const hft::PlacedThread &consumer,
                       const TwoCores &wanted) {
-  if (!wanted.producer.cpu) {
+  if (!wanted.producer.cpu || !wanted.consumer.cpu) {
     ::testing::Test::RecordProperty("pinning", "not available here");
     return;
   }

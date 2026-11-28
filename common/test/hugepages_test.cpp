@@ -7,7 +7,7 @@
 
 namespace {
 
-constexpr std::size_t kMiB = 1024 * 1024;
+constexpr std::size_t kMiB = std::size_t{1024} * 1024;
 
 bool pool_has(std::size_t pages) {
   const auto pool = hft::huge_page_pool();
