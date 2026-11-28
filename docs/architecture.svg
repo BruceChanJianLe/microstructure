@@ -1,0 +1,82 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 400" width="960" height="400" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#5d6575"/>
+    </marker>
+    <marker id="arrowR" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#c26a1b"/>
+    </marker>
+  </defs>
+
+  <rect x="0" y="0" width="960" height="400" rx="14" fill="#f7f5f0"/>
+
+  <!-- stage bands -->
+  <rect x="188" y="40" width="168" height="300" rx="12" fill="#e8eef9"/>
+  <rect x="372" y="40" width="352" height="300" rx="12" fill="#eaf4ee"/>
+  <rect x="740" y="40" width="200" height="300" rx="12" fill="#f4ecf7"/>
+  <text x="272" y="64" text-anchor="middle" font-size="13" font-weight="700" fill="#2f5bb7">1 · Network</text>
+  <text x="548" y="64" text-anchor="middle" font-size="13" font-weight="700" fill="#2e7d4f">2 · Feed handler</text>
+  <text x="840" y="64" text-anchor="middle" font-size="13" font-weight="700" fill="#7b3f99">3 · Lock-free ring</text>
+
+  <!-- publisher -->
+  <rect x="20" y="120" width="150" height="150" rx="10" fill="#ffffff" stroke="#c9c3b6"/>
+  <text x="95" y="150" text-anchor="middle" font-size="15" font-weight="700" fill="#1d2330">itch_publish</text>
+  <text x="95" y="174" text-anchor="middle" font-size="12" fill="#5d6575">synthetic market</text>
+  <text x="95" y="192" text-anchor="middle" font-size="12" fill="#5d6575">ITCH 5.0 over</text>
+  <text x="95" y="208" text-anchor="middle" font-size="12" fill="#5d6575">MoldUDP64</text>
+  <text x="95" y="232" text-anchor="middle" font-size="12" fill="#5d6575">fault injection:</text>
+  <text x="95" y="248" text-anchor="middle" font-size="12" fill="#5d6575">drop · dup · delay</text>
+
+  <!-- packet source -->
+  <rect x="204" y="130" width="136" height="130" rx="10" fill="#ffffff" stroke="#9db4e3"/>
+  <text x="272" y="166" text-anchor="middle" font-size="15" font-weight="700" fill="#1d2330">PacketSource</text>
+  <text x="272" y="192" text-anchor="middle" font-size="12" fill="#5d6575">kernel UDP</text>
+  <text x="272" y="208" text-anchor="middle" font-size="12" fill="#5d6575">or DPDK</text>
+  <text x="272" y="234" text-anchor="middle" font-size="12" fill="#5d6575">kernel RX stamps</text>
+
+  <!-- sequencer -->
+  <rect x="388" y="130" width="150" height="130" rx="10" fill="#ffffff" stroke="#9fcfb1"/>
+  <text x="463" y="166" text-anchor="middle" font-size="15" font-weight="700" fill="#1d2330">Sequencer</text>
+  <text x="463" y="192" text-anchor="middle" font-size="12" fill="#5d6575">A/B: first copy wins</text>
+  <text x="463" y="208" text-anchor="middle" font-size="12" fill="#5d6575">gap detection</text>
+  <text x="463" y="234" text-anchor="middle" font-size="12" fill="#5d6575">sessions · heartbeats</text>
+
+  <!-- book builder -->
+  <rect x="558" y="130" width="150" height="130" rx="10" fill="#ffffff" stroke="#9fcfb1"/>
+  <text x="633" y="166" text-anchor="middle" font-size="15" font-weight="700" fill="#1d2330">BookBuilder</text>
+  <text x="633" y="192" text-anchor="middle" font-size="12" fill="#5d6575">order book</text>
+  <text x="633" y="208" text-anchor="middle" font-size="12" fill="#5d6575">per symbol</text>
+  <text x="633" y="234" text-anchor="middle" font-size="12" fill="#5d6575">emits best bid/offer</text>
+
+  <!-- rings -->
+  <rect x="756" y="104" width="168" height="40" rx="8" fill="#ffffff" stroke="#c7a6d6"/>
+  <text x="840" y="129" text-anchor="middle" font-size="13" fill="#1d2330">SPSC ring → consumer</text>
+  <rect x="756" y="175" width="168" height="40" rx="8" fill="#ffffff" stroke="#c7a6d6"/>
+  <text x="840" y="200" text-anchor="middle" font-size="13" fill="#1d2330">SPSC ring → consumer</text>
+  <rect x="756" y="246" width="168" height="40" rx="8" fill="#ffffff" stroke="#c7a6d6"/>
+  <text x="840" y="271" text-anchor="middle" font-size="13" fill="#1d2330">SPSC ring → consumer</text>
+  <text x="840" y="316" text-anchor="middle" font-size="11.5" fill="#5d6575">full ring: latest price, not a backlog</text>
+
+  <!-- A and B feeds -->
+  <path d="M170 170 H202" stroke="#5d6575" stroke-width="2" fill="none" marker-end="url(#arrow)"/>
+  <path d="M170 220 H202" stroke="#5d6575" stroke-width="2" fill="none" marker-end="url(#arrow)"/>
+  <text x="186" y="162" text-anchor="middle" font-size="11" font-weight="700" fill="#2f5bb7">A</text>
+  <text x="186" y="212" text-anchor="middle" font-size="11" font-weight="700" fill="#2f5bb7">B</text>
+  <text x="95" y="104" text-anchor="middle" font-size="11.5" fill="#5d6575">feeds A and B: multicast</text>
+
+  <!-- pipeline arrows -->
+  <path d="M340 195 H386" stroke="#5d6575" stroke-width="2" fill="none" marker-end="url(#arrow)"/>
+  <path d="M538 195 H556" stroke="#5d6575" stroke-width="2" fill="none" marker-end="url(#arrow)"/>
+  <path d="M708 195 C732 195 732 124 754 124" stroke="#5d6575" stroke-width="2" fill="none" marker-end="url(#arrow)"/>
+  <path d="M708 195 H754" stroke="#5d6575" stroke-width="2" fill="none" marker-end="url(#arrow)"/>
+  <path d="M708 195 C732 195 732 266 754 266" stroke="#5d6575" stroke-width="2" fill="none" marker-end="url(#arrow)"/>
+
+  <!-- R recovery loop -->
+  <path d="M463 260 V362 H95 V272" stroke="#c26a1b" stroke-width="2" stroke-dasharray="6 5" fill="none" marker-end="url(#arrowR)"/>
+  <text x="280" y="356" text-anchor="middle" font-size="12" fill="#c26a1b">R · gap re-request and retransmission over unicast</text>
+
+  <!-- thread labels -->
+  <text x="604" y="300" text-anchor="middle" font-size="11.5" fill="#5d6575">one feed thread, no allocation after start-up</text>
+  <text x="463" y="26" text-anchor="middle" font-size="13" fill="#1d2330">md_feed</text>
+  <path d="M196 30 H452 M474 30 H932" stroke="#c9c3b6" stroke-width="1.5"/>
+</svg>
